@@ -7,3 +7,5 @@ dist
 
 .env
 prompts/
+
+.agent-docs/

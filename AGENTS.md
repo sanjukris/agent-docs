@@ -24,5 +24,5 @@
 - REST API matches spec and always returns `x-request-id`
 
 <!-- DOCS_INDEX_START -->
-[Docs Index]|root: ./.agent-docs|IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning|node:{node/help.txt}|typescript:{typescript/tsc-help-all.txt}|vendor:{vendor/express-README.md,vendor/zod-README.md,vendor/pino-README.md,vendor/dotenv-README.md}
+[Docs Index]|root: ./.agent-docs|IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning|node:{node/help.txt}|typescript:{typescript/tsc-help-all.txt}|vendor:{vendor/dotenv-README.md,vendor/express-README.md,vendor/pino-README.md,vendor/pino-http-README.md,vendor/zod-README.md}
 <!-- DOCS_INDEX_END -->

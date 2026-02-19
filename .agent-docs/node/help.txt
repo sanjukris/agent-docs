@@ -9,9 +9,22 @@ Options:
   --abort-on-uncaught-exception
                               aborting instead of exiting causes a
                               core file to be generated for analysis
+  --allow-addons              allow use of addons when any
+                              permissions are set
+  --allow-child-process       allow use of child process when any
+                              permissions are set
+  --allow-fs-read=...         allow permissions to read the
+                              filesystem
+  --allow-fs-write=...        allow permissions to write in the
+                              filesystem
+  --allow-wasi                allow wasi when any permissions are set
+  --allow-worker              allow worker threads when any
+                              permissions are set
   --build-snapshot            Generate a snapshot blob when the
-                              process exits. Currently only supported
-                              in the node_mksnapshot binary.
+                              process exits.
+  --build-snapshot-config=... Generate a snapshot blob when the
+                              process exits using aJSON configuration
+                              in the specified path.
   -c, --check                 syntax check script without executing
   --completion-bash           print source-able bash completion
                               script
@@ -34,45 +47,83 @@ Options:
   --diagnostic-dir=...        set dir for all output files (default:
                               current working directory)
   --disable-proto=...         disable Object.prototype.__proto__
+  --disable-sigusr1           Disable inspector thread to be
+                              listening for SIGUSR1 signal
+  --disable-warning=...       silence specific process warnings
+  --disable-wasm-trap-handler Disable trap-handler-based WebAssembly
+                              bound checks. V8 will insert inline
+                              bound checks when compiling WebAssembly
+                              which may slow down performance.
   --disallow-code-generation-from-strings
                               disallow eval and friends
   --dns-result-order=...      set default value of verbatim in
                               dns.lookup. Options are 'ipv4first'
                               (IPv4 addresses are placed before IPv6
-                              addresses) 'verbatim' (addresses are in
-                              the order the DNS resolver returned)
+                              addresses) 'ipv6first' (IPv6 addresses
+                              are placed before IPv4 addresses)
+                              'verbatim' (addresses are in the order
+                              the DNS resolver returned)
   --enable-etw-stack-walking  provides heap data to ETW Windows
                               native tracing
   --enable-fips               enable FIPS crypto at startup
   --enable-source-maps        Source Map V3 support for stack traces
+  --entry-url                 Treat the entrypoint as a URL
+  --env-file=...              set environment variables from supplied
+                              file
+  --env-file-if-exists=...    set environment variables from supplied
+                              file
   -e, --eval=...              evaluate script
-  --experimental-global-customevent
-                              expose experimental CustomEvent on the
-                              global scope
-  --experimental-global-webcrypto
-                              expose experimental Web Crypto API on
-                              the global scope
+  --experimental-async-context-frame
+                              Improve AsyncLocalStorage performance
+                              with AsyncContextFrame
+  --experimental-config-file=...
+                              set config file from supplied file
+  --experimental-default-config-file
+                              set config file from default config
+                              file
+  --experimental-default-type=...
+                              set module system to use by default
+  --experimental-eventsource  experimental EventSource API
   --experimental-import-meta-resolve
                               experimental ES Module
-                              import.meta.resolve() support
+                              import.meta.resolve() parentURL support
   --loader, --experimental-loader=...
                               use the specified module as a custom
                               loader
-  --experimental-network-imports
-                              experimental https: support for the ES
-                              Module loader
-  --experimental-policy=...   use the specified file as a security
-                              policy
-  --es-module-specifier-resolution, --experimental-specifier-resolution=...
-                              Select extension resolution algorithm
-                              for es modules; either 'explicit'
-                              (default) or 'node'
+  --experimental-network-inspection
+                              experimental network inspection support
+  --experimental-print-required-tla
+                              Print pending top-level await. If
+                              --experimental-require-module is true,
+                              evaluate asynchronous graphs loaded by
+                              `require()` but do not run the
+                              microtasks, in order to to find and
+                              print top-level await in the graph
+  --experimental-sea-config=...
+                              Generate a blob that can be embedded
+                              into the single executable application
+  --experimental-strip-types  Experimental type-stripping for
+                              TypeScript files.
   --experimental-test-coverage
                               enable code coverage in the test runner
+  --experimental-test-isolation=...
+                              configures the type of test isolation
+                              used in the test runner
+  --experimental-test-module-mocks
+                              enable module mocking in the test
+                              runner
+  --experimental-transform-types
+                              enable transformation of
+                              TypeScript-onlysyntax into JavaScript
+                              code
   --experimental-vm-modules   experimental ES Module support in vm
                               module
   --experimental-wasm-modules experimental ES Module support for
                               webassembly modules
+  --experimental-webstorage   experimental Web Storage API
+  --experimental-worker-inspection
+                              experimental worker inspection support
+  --expose-gc                 expose gc extension
   --force-context-aware       disable loading non-context-aware
                               addons
   --force-fips                force FIPS crypto (cannot be disabled)
@@ -108,6 +159,8 @@ Options:
   --icu-data-dir=...          set ICU data load path to dir
                               (overrides NODE_ICU_DATA) (note:
                               linked-in ICU data is present)
+  --import=...                ES module to preload (option can be
+                              repeated)
   --input-type=...            set module type for string input
   --insecure-http-parser      use an insecure HTTP parser that
                               accepts invalid HTTP headers
@@ -119,6 +172,9 @@ Options:
                               set host:port for inspector
   --inspect-publish-uid=...   comma separated list of destinations
                               for inspector uid(default: stderr,http)
+  --inspect-wait[=[host:]port]
+                              activate inspector on host:port and
+                              wait for debugger to be attached
   -i, --interactive           always enter the REPL even if stdin
                               does not appear to be a terminal
   --interpreted-frames-native-stack
@@ -126,20 +182,46 @@ Options:
                               JavaScript interpreted frames
   --jitless                   disable runtime allocation of
                               executable memory
+  --localstorage-file=...     file used to persist localStorage data
   --max-http-header-size=...  set the maximum size of HTTP headers
                               (default: 16384 (16KB))
+  --network-family-autoselection-attempt-timeout=...
+                              Sets the default value for the network
+                              family autoselection attempt timeout.
   --no-addons                 disable loading native addons
   --no-deprecation            silence deprecation warnings
+  --no-experimental-detect-module
+                              when ambiguous modules fail to evaluate
+                              because they contain ES module syntax,
+                              try again to evaluate them as ES
+                              modules
   --no-experimental-fetch     experimental Fetch API
+  --no-experimental-global-customevent
+                              expose experimental CustomEvent on the
+                              global scope
+  --no-experimental-global-navigator
+                              expose experimental Navigator API on
+                              the global scope
+  --no-experimental-global-webcrypto
+                              expose experimental Web Crypto API on
+                              the global scope
   --no-experimental-repl-await
                               experimental await keyword support in
                               REPL
+  --no-experimental-require-module
+                              Allow loading synchronous ES Modules in
+                              require().
+  --no-experimental-sqlite    experimental node:sqlite module
+  --no-experimental-websocket experimental WebSocket API
   --no-extra-info-on-fatal-exception
                               hide extra information on fatal
                               exception that causes exit
   --no-force-async-hooks-checks
                               disable checks for async_hooks
   --no-global-search-paths    disable global module search paths
+  --enable-network-family-autoselection, --no-network-family-autoselection
+                              Disable network address family
+                              autodetection algorithm
   --no-warnings               silence all process warnings
   --node-memory-debug         Run with extra debug checks for memory
                               leaks in Node.js itself
@@ -148,8 +230,8 @@ Options:
   --openssl-legacy-provider   enable OpenSSL 3.0 legacy provider
   --openssl-shared-config     enable OpenSSL shared configuration
   --pending-deprecation       emit pending deprecation warnings
-  --policy-integrity=...      ensure the security policy contents
-                              match the specified integrity
+  --experimental-permission, --permission
+                              enable the permission system
   --preserve-symlinks         preserve symbolic links when resolving
   --preserve-symlinks-main    preserve symbolic links when resolving
                               the main module
@@ -163,6 +245,10 @@ Options:
   --report-directory, --report-dir=...
                               define custom report pathname.
                               (default: current working directory)
+  --report-exclude-env        Exclude environment variables when
+                              generating report (default: false)
+  --report-exclude-network    exclude network interface diagnostics.
+                              (default: false)
   --report-filename=...       define custom report file name.
                               (default:
                               YYYYMMDD.HHMMSS.PID.SEQUENCE#.txt)
@@ -175,8 +261,9 @@ Options:
                               Windows. (default: SIGUSR2)
   --report-uncaught-exception generate diagnostic report on uncaught
                               exceptions
-  -r, --require=...           module to preload (option can be
-                              repeated)
+  -r, --require=...           CommonJS module to preload (option can
+                              be repeated)
+  --run=...                   Run a script specified in package.json
   --secure-heap=...           total size of the OpenSSL secure heap
   --secure-heap-min=...       minimum allocation size from the
                               OpenSSL secure heap
@@ -185,6 +272,18 @@ Options:
                               blob that is used to restore the
                               application state
   --test                      launch test runner on startup
+  --test-concurrency=...      specify test runner concurrency
+  --test-coverage-branches=...
+                              the branch coverage minimum threshold
+  --test-coverage-exclude=... exclude files from coverage report that
+                              match this glob pattern
+  --test-coverage-functions=...
+                              the function coverage minimum threshold
+  --test-coverage-include=... include files in coverage report that
+                              match this glob pattern
+  --test-coverage-lines=...   the line coverage minimum threshold
+  --test-force-exit           force test runner to exit upon
+                              completion
   --test-name-pattern=...     run tests whose name matches this
                               regular expression
   --test-only                 run tests with 'only' option set
@@ -193,6 +292,11 @@ Options:
   --test-reporter-destination=...
                               report given reporter to the given
                               destination
+  --test-shard=...            run test at specific shard
+  --test-skip-pattern=...     run tests whose name do not match this
+                              regular expression
+  --test-timeout=...          specify test runner timeout
+  --test-update-snapshots     regenerate test snapshots
   --throw-deprecation         throw an exception on deprecations
   --title=...                 the process title to use on startup
   --tls-cipher-list=...       use an alternative default TLS cipher
@@ -214,6 +318,13 @@ Options:
   --trace-atomics-wait        (deprecated) trace Atomics.wait()
                               operations
   --trace-deprecation         show stack traces on deprecations
+  --trace-env                 Print accesses to the environment
+                              variables
+  --trace-env-js-stack        Print accesses to the environment
+                              variables and the JavaScript stack
+                              trace
+  --trace-env-native-stack    Print accesses to the environment
+                              variables and the native stack trace
   --trace-event-categories=...
                               comma separated list of trace event
                               categories to record
@@ -223,6 +334,12 @@ Options:
                               ${rotation} and ${pid}.
   --trace-exit                show stack trace when an environment
                               exits
+  --trace-promises            show stack traces on promise
+                              initialization and resolution
+  --trace-require-module=...  Print access to require(esm). Options
+                              are 'all' (print all usage) and
+                              'no-node-modules' (excluding usage from
+                              the node_modules folder)
   --trace-sigint              enable printing JavaScript stacktrace
                               on SIGINT
   --trace-sync-io             show stack trace when use of sync IO is
@@ -251,6 +368,7 @@ Options:
                               stderr), or 'silent' (map and silently
                               ignore failure)
   --use-openssl-ca            use OpenSSL's default CA store
+  --use-system-ca             use system's CA store
   --v8-options                print V8 command line options
   --v8-pool-size=...          set V8's thread pool size
   -v, --version               print Node.js version

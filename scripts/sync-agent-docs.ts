@@ -7,9 +7,11 @@ const exec = promisify(execCallback);
 const rootDir = process.cwd();
 const docsRoot = path.join(rootDir, '.agent-docs');
 
-const vendorPackages = ['express', 'zod', 'pino', 'dotenv'];
-
 const readmeCandidates = ['README.md', 'Readme.md', 'readme.md'];
+
+type PackageJson = {
+  dependencies?: Record<string, string>;
+};
 
 async function ensureDir(dir: string) {
   await fs.mkdir(dir, { recursive: true });
@@ -24,7 +26,15 @@ async function captureCommandOutput(command: string, args: string[], destination
   await fs.writeFile(destination, stdout, 'utf8');
 }
 
-async function copyVendorReadmes() {
+async function getVendorPackages(): Promise<string[]> {
+  const packageJsonPath = path.join(rootDir, 'package.json');
+  const packageJsonRaw = await fs.readFile(packageJsonPath, 'utf8');
+  const packageJson = JSON.parse(packageJsonRaw) as PackageJson;
+  const dependencies = packageJson.dependencies ?? {};
+  return Object.keys(dependencies).sort();
+}
+
+async function copyVendorReadmes(vendorPackages: string[]) {
   await ensureDir(path.join(docsRoot, 'vendor'));
   await Promise.all(
     vendorPackages.map(async (pkg) => {
@@ -47,14 +57,23 @@ async function copyVendorReadmes() {
   );
 }
 
-async function updateDocsIndex() {
+function buildVendorIndexSegment(vendorPackages: string[]) {
+  if (vendorPackages.length === 0) {
+    return 'vendor:{}';
+  }
+
+  const entries = vendorPackages.map((pkg) => `vendor/${pkg}-README.md`).join(',');
+  return `vendor:{${entries}}`;
+}
+
+async function updateDocsIndex(vendorPackages: string[]) {
   const indexLine = [
     '[Docs Index]',
     'root: ./.agent-docs',
     'IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning',
     'node:{node/help.txt}',
     'typescript:{typescript/tsc-help-all.txt}',
-    'vendor:{vendor/express-README.md,vendor/zod-README.md,vendor/pino-README.md,vendor/dotenv-README.md}',
+    buildVendorIndexSegment(vendorPackages),
   ].join('|');
 
   const agentsPath = path.join(rootDir, 'AGENTS.md');
@@ -67,7 +86,7 @@ async function updateDocsIndex() {
   }
 
   const updated = content.replace(
-    new RegExp(`${startMarker}[\s\S]*?${endMarker}`),
+    new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`),
     `${startMarker}\n${indexLine}\n${endMarker}`,
   );
 
@@ -76,10 +95,11 @@ async function updateDocsIndex() {
 
 async function main() {
   await ensureDir(docsRoot);
+  const vendorPackages = await getVendorPackages();
   await captureCommandOutput('node', ['--help'], path.join(docsRoot, 'node', 'help.txt'));
   await captureCommandOutput('npx', ['tsc', '--help', '--all'], path.join(docsRoot, 'typescript', 'tsc-help-all.txt'));
-  await copyVendorReadmes();
-  await updateDocsIndex();
+  await copyVendorReadmes(vendorPackages);
+  await updateDocsIndex(vendorPackages);
 }
 
 main().catch((error) => {
